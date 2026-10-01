@@ -3,7 +3,7 @@
  * Plugin Name: Konformia Shop-Prüfung
  * Plugin URI: https://konformia.at/wordpress
  * Description: Prüft kostenlos auf konformia.at: Impressum, Rechtstexte, Tracking vor Einwilligung, Preisangaben, Zahlungsanbieter, Barrierefreiheit und Dark Patterns, direkt im wp-admin ausgelöst.
- * Version: 1.0.0
+ * Version: 1.2.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Konformia
@@ -15,23 +15,16 @@
 
 defined( 'ABSPATH' ) || exit;
 
-// Der Vertrag mit dem Server steht in docs/PLUGIN-API.md im Hauptrepo.
-// Nur diese Adresse wird je aufgerufen, ausschliesslich ueber wp_remote_post/wp_remote_get.
 define( 'KONFORMIA_API_BASE', 'https://konformia.at' );
 define( 'KONFORMIA_POLL_INTERVAL_MS', 2500 );
-define( 'KONFORMIA_POLL_MAX', 120 ); // 120 * 2,5s = 300s Obergrenze, danach bricht die Anzeige ab, nicht der Auftrag.
+define( 'KONFORMIA_POLL_MAX', 120 );
 
-/**
- * Zufaelliges Geheimnis fuer den Besitznachweis: 32 zufaellige Bytes als Hex,
- * also 64 Zeichen. Fallback auf wp_generate_password ohne Sonderzeichen,
- * falls random_bytes() in der Umgebung fehlschlaegt.
- */
 function konformia_generate_token() {
 	if ( function_exists( 'random_bytes' ) ) {
 		try {
 			return bin2hex( random_bytes( 32 ) );
 		} catch ( Exception $e ) {
-			// Faellt unten auf wp_generate_password() zurueck.
+			return wp_generate_password( 64, false, false );
 		}
 	}
 	return wp_generate_password( 64, false, false );
@@ -47,11 +40,6 @@ function konformia_activate() {
 }
 register_activation_hook( __FILE__, 'konformia_activate' );
 
-/**
- * Oeffentliche Besitznachweis-Route. Absichtlich ohne Anmeldung erreichbar:
- * sie beweist nur, dass dieses Geheimnis auf diesem Shop ausgeliefert wird.
- * konformia.at ruft sie selbst ab (siehe docs/PLUGIN-API.md), sonst niemand.
- */
 function konformia_rest_verify( WP_REST_Request $request ) {
 	$token = get_option( 'konformia_token' );
 	if ( empty( $token ) || ! is_string( $token ) ) {
@@ -67,15 +55,12 @@ function konformia_register_rest_routes() {
 		array(
 			'methods'             => WP_REST_Server::READABLE,
 			'callback'            => 'konformia_rest_verify',
-			'permission_callback' => '__return_true', // Absicht: siehe docs/PLUGIN-API.md, Abschnitt Besitznachweis.
+			'permission_callback' => '__return_true',
 		)
 	);
 }
 add_action( 'rest_api_init', 'konformia_register_rest_routes' );
 
-/**
- * Werkzeuge-Seite im wp-admin registrieren und ihre Assets nur dort laden.
- */
 function konformia_register_admin_page() {
 	$hook = add_management_page(
 		__( 'Konformia Shop-Prüfung', 'konformia-shop-prufung' ),
@@ -104,7 +89,7 @@ function konformia_enqueue_admin_assets() {
 		'konformia-admin',
 		plugins_url( 'assets/konformia-admin.js', __FILE__ ),
 		array(),
-		'1.0.0',
+		'1.2.0',
 		true
 	);
 
@@ -124,17 +109,21 @@ function konformia_enqueue_admin_assets() {
 	);
 }
 
-/**
- * Zuletzt gespeichertes Ergebnis normalisiert ablegen: nur Zahlen, Link und
- * Hinweistext, nie Befunde im Klartext (die bleiben Sache des Berichts).
- *
- * Der Server laesst "zahlen" ganz weg, wenn der Bericht gerade nicht lesbar
- * war (docs/PLUGIN-API.md). Das ist etwas anderes als eine echte Null und
- * wird deshalb als null gespeichert, nicht als Null-Werte -- sonst behauptet
- * das Plugin "keine Befunde", obwohl gar nicht nachgesehen wurde.
- */
 function konformia_save_result( array $body, $land ) {
 	$zahlen_raw = isset( $body['zahlen'] ) && is_array( $body['zahlen'] ) ? $body['zahlen'] : null;
+
+	$seiten = array();
+	if ( isset( $body['seiten'] ) && is_array( $body['seiten'] ) ) {
+		foreach ( array_slice( $body['seiten'], 0, 10 ) as $s ) {
+			if ( is_array( $s ) && ! empty( $s['url'] ) && ! empty( $s['dokument'] ) ) {
+				$seiten[] = array(
+					'dokument' => sanitize_text_field( $s['dokument'] ),
+					'url'      => esc_url_raw( $s['url'] ),
+					'offen'    => isset( $s['offen'] ) ? absint( $s['offen'] ) : 0,
+				);
+			}
+		}
+	}
 
 	update_option(
 		'konformia_last_result',
@@ -146,6 +135,7 @@ function konformia_save_result( array $body, $land ) {
 				'gruen'      => isset( $zahlen_raw['gruen'] ) ? absint( $zahlen_raw['gruen'] ) : 0,
 				'unpruefbar' => isset( $zahlen_raw['unpruefbar'] ) ? absint( $zahlen_raw['unpruefbar'] ) : 0,
 			),
+			'seiten'  => $seiten,
 			'hinweis' => isset( $body['hinweis'] ) ? sanitize_text_field( $body['hinweis'] ) : '',
 			'land'    => sanitize_text_field( $land ),
 			'zeit'    => time(),
@@ -158,10 +148,6 @@ function konformia_redirect_to_page() {
 	exit;
 }
 
-/**
- * Formular-Handler: startet den Scan bei konformia.at. Ausschliesslich
- * wp_remote_post(), wie in CLAUDE.md verlangt.
- */
 function konformia_handle_scan_submit() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( esc_html__( 'Keine Berechtigung.', 'konformia-shop-prufung' ), '', array( 'response' => 403 ) );
@@ -231,11 +217,6 @@ function konformia_handle_scan_submit() {
 }
 add_action( 'admin_post_konformia_scan', 'konformia_handle_scan_submit' );
 
-/**
- * Abfrage-Handler fuer den laufenden Auftrag. Ausschliesslich
- * wp_remote_get(), wie in CLAUDE.md verlangt. Antwortet als WP-AJAX-Erfolg
- * mit dem eigentlichen Status in "data", damit das Skript einfach bleibt.
- */
 function konformia_handle_poll() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_send_json_error( array( 'meldung' => __( 'Keine Berechtigung.', 'konformia-shop-prufung' ) ), 403 );
@@ -252,7 +233,6 @@ function konformia_handle_poll() {
 	$response = wp_remote_get( KONFORMIA_API_BASE . '/api/scan/' . rawurlencode( $job ), array( 'timeout' => 15 ) );
 
 	if ( is_wp_error( $response ) ) {
-		// Kurzer Ausfall: weiter wie "laeuft" behandeln, das Skript fragt erneut.
 		wp_send_json_success(
 			array(
 				'status'  => 'laeuft',
@@ -293,7 +273,6 @@ function konformia_handle_poll() {
 		wp_send_json_success( array( 'status' => 'fertig' ) );
 	}
 
-	// "fehler" oder unbekannter Status: Auftrag beenden, Meldung merken.
 	$meldung = isset( $body['meldung'] ) ? sanitize_text_field( $body['meldung'] ) : __( 'Die Prüfung ist fehlgeschlagen.', 'konformia-shop-prufung' );
 	update_option( 'konformia_last_error', $meldung );
 	delete_option( 'konformia_job' );
@@ -301,10 +280,6 @@ function konformia_handle_poll() {
 }
 add_action( 'wp_ajax_konformia_poll', 'konformia_handle_poll' );
 
-/**
- * Werkzeuge-Seite: Laenderwahl, Pruefknopf, danach Zahlen und Berichtslink.
- * Waehrend ein Auftrag laeuft, ersetzt die Statusanzeige das Formular.
- */
 function konformia_render_admin_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( esc_html__( 'Keine Berechtigung.', 'konformia-shop-prufung' ), '', array( 'response' => 403 ) );
@@ -314,7 +289,7 @@ function konformia_render_admin_page() {
 
 	$last_error = get_option( 'konformia_last_error', '' );
 	if ( $last_error ) {
-		delete_option( 'konformia_last_error' ); // Nur einmal anzeigen.
+		delete_option( 'konformia_last_error' );
 	}
 
 	$last_result = get_option( 'konformia_last_result', array() );
@@ -349,8 +324,6 @@ function konformia_render_admin_page() {
 	}
 
 	if ( ! empty( $last_result ) && is_array( $last_result ) ) {
-		// isset() statt !empty(), denn ein leeres Array (alter Stand) ist eine
-		// gueltige Null-Aussage, waehrend null bedeutet: keine Zahl vorhanden.
 		$zahlen = isset( $last_result['zahlen'] ) && is_array( $last_result['zahlen'] ) ? $last_result['zahlen'] : null;
 
 		echo '<h2>' . esc_html__( 'Letztes Ergebnis', 'konformia-shop-prufung' ) . '</h2>';
@@ -366,13 +339,49 @@ function konformia_render_admin_page() {
 			echo '<p>' . esc_html__( 'Die Prüfung ist abgeschlossen. Die Zahlen konnten wir hier nicht anzeigen, der vollständige Bericht steht bereit.', 'konformia-shop-prufung' ) . '</p>';
 		}
 
+		$seiten = isset( $last_result['seiten'] ) && is_array( $last_result['seiten'] ) ? $last_result['seiten'] : array();
+		$offen  = array_filter(
+			$seiten,
+			function ( $s ) {
+				return ! empty( $s['offen'] );
+			}
+		);
+		if ( $offen ) {
+			echo '<h3>' . esc_html__( 'Betroffene Rechtstexte', 'konformia-shop-prufung' ) . '</h3>';
+			echo '<ul>';
+			foreach ( $offen as $s ) {
+				$post_id = url_to_postid( $s['url'] );
+				$pfad    = wp_parse_url( $s['url'], PHP_URL_PATH );
+				echo '<li><strong>' . esc_html( $s['dokument'] ) . '</strong> (<a href="' . esc_url( $s['url'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $pfad ? $pfad : '/' ) . '</a>): ';
+				/* translators: %d: Anzahl moeglicher Luecken und Hinweise an dieser Seite */
+				echo esc_html( sprintf( _n( '%d Punkt zu prüfen', '%d Punkte zu prüfen', $s['offen'], 'konformia-shop-prufung' ), $s['offen'] ) );
+				if ( $post_id && current_user_can( 'edit_post', $post_id ) ) {
+					echo ' · <a href="' . esc_url( get_edit_post_link( $post_id ) ) . '">' . esc_html__( 'Seite bearbeiten', 'konformia-shop-prufung' ) . '</a>';
+				}
+				echo '</li>';
+			}
+			echo '</ul>';
+		}
+
 		if ( ! empty( $last_result['hinweis'] ) ) {
 			echo '<p>' . esc_html( $last_result['hinweis'] ) . '</p>';
 		}
 
 		if ( ! empty( $last_result['href'] ) ) {
-			echo '<p><a href="' . esc_url( $last_result['href'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Vollständigen Bericht öffnen', 'konformia-shop-prufung' ) . '</a></p>';
+			echo '<p><a href="' . esc_url( $last_result['href'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Bericht öffnen', 'konformia-shop-prufung' ) . '</a></p>';
 		}
+
+		echo '<div class="card" style="max-width:640px;">';
+		echo '<h2>' . esc_html__( 'Mehr mit einem Konto auf konformia.at', 'konformia-shop-prufung' ) . '</h2>';
+		echo '<ul style="list-style:disc;padding-left:1.2em;">';
+		echo '<li>' . esc_html__( 'Alle Befunde mit Fundort und Begründung', 'konformia-shop-prufung' ) . '</li>';
+		echo '<li>' . esc_html__( 'Prüfung jede Woche und eine Mail, wenn sich etwas ändert', 'konformia-shop-prufung' ) . '</li>';
+		echo '<li>' . esc_html__( 'Dashboard für Ihre Shops, Bericht als PDF', 'konformia-shop-prufung' ) . '</li>';
+		echo '<li>' . esc_html__( 'Mit Watchdog: Prüfsiegel für Ihre Seite', 'konformia-shop-prufung' ) . '</li>';
+		echo '</ul>';
+		echo '<p>' . esc_html__( '14 Tage kostenlos, ohne Karte, endet von selbst. Den Test starten Sie im Bericht mit Ihrer E-Mail-Adresse.', 'konformia-shop-prufung' ) . '</p>';
+		echo '<p><a href="https://konformia.at/anmelden" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Schon Kunde? Anmelden', 'konformia-shop-prufung' ) . '</a></p>';
+		echo '</div>';
 	}
 
 	echo '</div>';

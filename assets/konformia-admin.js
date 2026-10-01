@@ -1,10 +1,3 @@
-/**
- * Fragt den laufenden Pruefauftrag bei konformia.at ab (ueber admin-ajax.php,
- * das serverseitig wp_remote_get() nutzt) und zeigt den jeweiligen
- * "schritt"-Text an. Sobald der Auftrag nicht mehr laeuft, laedt die Seite
- * neu, damit die Ergebnisanzeige vollstaendig serverseitig aus konformia.php
- * gerendert wird.
- */
 ( function () {
 	'use strict';
 
@@ -55,8 +48,6 @@
 					return;
 				}
 
-				// "fertig" oder "fehler": neu laden, damit die PHP-Seite das
-				// gespeicherte Ergebnis bzw. die Fehlermeldung anzeigt.
 				window.location.reload();
 			} )
 			.catch( function () {

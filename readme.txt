@@ -4,7 +4,7 @@ Tags: dsgvo, impressum, datenschutz, barrierefreiheit, dark-patterns
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,9 +13,17 @@ Checks Impressum, Rechtstexte, tracking, prices, payment, accessibility and dark
 == Description ==
 
 This plugin sends this shop's address to konformia.at on request and then
-shows the numbers from the free initial report: possible gaps, notes,
-matching points, and points that could not be checked, plus a link to the
-full report in a new tab.
+shows the numbers from the free check: possible gaps, notes, matching
+points, and points that could not be checked, plus a link to the report
+in a new tab. The report preview shows the first three possible gaps in
+full.
+
+With an account at konformia.at you get more than the plugin shows: all
+findings with location and reasoning, a check every week with an e-mail
+when something changes, a dashboard for your shops and the report as PDF.
+The account starts as a 14-day free trial (no card, ends by itself) from
+the report page. With a Watchdog or Agentur subscription you also get the
+"Laufend geprüft" seal for your site.
 
 Checked topics:
 
@@ -49,7 +57,7 @@ apply only in Austria or only in Germany, since the underlying law differs.
 
 Usage: under Tools -> Shop prüfen, choose the country and click "Shop
 jetzt prüfen". The plugin then polls konformia.at for progress and shows
-the numbers plus the link to the full report.
+the numbers plus the link to the report.
 
 The plugin's own screens are in German, since the service is built for
 shop owners in Austria and Germany.
@@ -65,7 +73,19 @@ shop owners in Austria and Germany.
 
 = Does the check cost anything? =
 
-The initial report is free, one report per shop every 30 days.
+The check is free, one per shop every 30 days. The report preview shows
+the totals, the checked areas and the first three possible gaps in full.
+All findings, weekly checks and the account dashboard come with the free
+14-day trial, started with your e-mail address on the report page. After
+that, Watchdog and Agentur are paid subscriptions at konformia.at; the
+trial ends by itself and is never converted automatically.
+
+= What is the dashboard? =
+
+Your account at konformia.at. It lists your shops with their open points,
+the history of every check, the report as PDF, and settings such as the
+country. You log in with the link from our e-mail or under
+https://konformia.at/anmelden. The plugin itself stores no account data.
 
 = How does konformia.at know this shop belongs to me? =
 
@@ -80,7 +100,7 @@ No. It does not read content from the shop and does not write anything
 to it. It only triggers the scan at konformia.at and shows its numbers
 and report link in wp-admin.
 
-= Where does the full report live? =
+= Where does the report live? =
 
 It sits at a separate, non-discoverable address at konformia.at and is
 not copied into the shop. The link stays saved in wp-admin even after
@@ -108,7 +128,7 @@ instead of creating a new one.
    (Austria/Germany) and the "Shop jetzt prüfen" button.
 2. The result view after a completed check, showing the numbers for
    possible gaps, notes, matching points, points that could not be
-   checked, and the link to the full report.
+   checked, and the link to the report.
 
 == External services ==
 
@@ -125,12 +145,18 @@ afterward while the result is being polled.
 
 What for: konformia.at then checks the shop's publicly visible legal
 texts (for example imprint, right of withdrawal, privacy policy) and
-returns numbers plus a link to the full report.
+returns numbers plus a link to the report.
 
 Provider: konformia.at. Privacy policy:
 https://konformia.at/datenschutz
 
 == Changelog ==
+
+= 1.2.0 =
+* Explains what the konformia.at account adds (all findings, weekly checks, dashboard, PDF, seal) and links to the login. The report link now reads "Bericht öffnen", since without an account it opens the preview.
+
+= 1.1.0 =
+* Lists the legal pages (imprint, privacy policy, terms, withdrawal) with open points and links each one to the WordPress editor ("Seite bearbeiten"). The plugin still writes nothing to your site.
 
 = 1.0.0 =
 * Initial release.

@@ -1,8 +1,4 @@
 <?php
-/**
- * Loescht beim Deinstallieren ausschliesslich die eigenen Optionen.
- * Aendert nichts sonst am Shop.
- */
 
 defined( 'ABSPATH' ) || exit;
 
