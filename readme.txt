@@ -4,7 +4,7 @@ Tags: dsgvo, impressum, datenschutz, barrierefreiheit, dark-patterns
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -151,6 +151,9 @@ Provider: konformia.at. Privacy policy:
 https://konformia.at/datenschutz
 
 == Changelog ==
+
+= 1.3.0 =
+* New switch "Google Fonts lokal laden": copies the Google Fonts your theme loads to your own server once and serves them from there, so visitors' IP addresses no longer go to Google. Covers fonts enqueued through WordPress; switching it off removes the copies.
 
 = 1.2.0 =
 * Explains what the konformia.at account adds (all findings, weekly checks, dashboard, PDF, seal) and links to the login. The report link now reads "Bericht öffnen", since without an account it opens the preview.

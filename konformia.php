@@ -3,7 +3,7 @@
  * Plugin Name: Konformia Shop-Prüfung
  * Plugin URI: https://konformia.at/wordpress
  * Description: Prüft kostenlos auf konformia.at: Impressum, Rechtstexte, Tracking vor Einwilligung, Preisangaben, Zahlungsanbieter, Barrierefreiheit und Dark Patterns, direkt im wp-admin ausgelöst.
- * Version: 1.2.0
+ * Version: 1.3.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Konformia
@@ -89,7 +89,7 @@ function konformia_enqueue_admin_assets() {
 		'konformia-admin',
 		plugins_url( 'assets/konformia-admin.js', __FILE__ ),
 		array(),
-		'1.2.0',
+		'1.3.0',
 		true
 	);
 
@@ -280,6 +280,155 @@ function konformia_handle_poll() {
 }
 add_action( 'wp_ajax_konformia_poll', 'konformia_handle_poll' );
 
+function konformia_schriften_dir() {
+	$upload = wp_upload_dir();
+	return array(
+		'pfad' => trailingslashit( $upload['basedir'] ) . 'konformia-schriften/',
+		'url'  => trailingslashit( $upload['baseurl'] ) . 'konformia-schriften/',
+	);
+}
+
+function konformia_ist_google_css( $src ) {
+	$host = wp_parse_url( $src, PHP_URL_HOST );
+	$pfad = wp_parse_url( $src, PHP_URL_PATH );
+	return 'fonts.googleapis.com' === $host && in_array( $pfad, array( '/css', '/css2' ), true );
+}
+
+function konformia_schriften_src( $src ) {
+	if ( ! get_option( 'konformia_lokale_schriften' ) || ! is_string( $src ) ) {
+		return $src;
+	}
+	$voll = 0 === strpos( $src, '//' ) ? 'https:' . $src : $src;
+	if ( ! konformia_ist_google_css( $voll ) ) {
+		return $src;
+	}
+	$key = md5( $voll );
+	$dir = konformia_schriften_dir();
+	if ( file_exists( $dir['pfad'] . $key . '.css' ) ) {
+		return $dir['url'] . $key . '.css';
+	}
+	if ( ! get_transient( 'konformia_schriften_' . $key ) ) {
+		set_transient( 'konformia_schriften_' . $key, 1, HOUR_IN_SECONDS );
+		wp_schedule_single_event( time(), 'konformia_schriften_bauen', array( $voll ) );
+	}
+	return $src;
+}
+add_filter( 'style_loader_src', 'konformia_schriften_src', 20 );
+
+function konformia_schriften_bauen( $src ) {
+	if ( ! konformia_ist_google_css( $src ) ) {
+		return;
+	}
+	$ua       = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
+	$response = wp_remote_get(
+		$src,
+		array(
+			'timeout'    => 15,
+			'user-agent' => $ua,
+		)
+	);
+	if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+		return;
+	}
+	$css = wp_remote_retrieve_body( $response );
+	if ( ! preg_match_all( '#url\((https://fonts\.gstatic\.com/[^)\s]+)\)#', $css, $treffer ) ) {
+		return;
+	}
+
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	if ( ! WP_Filesystem() ) {
+		return;
+	}
+	global $wp_filesystem;
+	$dir = konformia_schriften_dir();
+	if ( ! wp_mkdir_p( $dir['pfad'] ) ) {
+		return;
+	}
+
+	foreach ( array_slice( array_unique( $treffer[1] ), 0, 120 ) as $font_url ) {
+		$endung = strtolower( pathinfo( wp_parse_url( $font_url, PHP_URL_PATH ), PATHINFO_EXTENSION ) );
+		if ( ! in_array( $endung, array( 'woff2', 'woff', 'ttf' ), true ) ) {
+			return;
+		}
+		$name = md5( $font_url ) . '.' . $endung;
+		if ( ! file_exists( $dir['pfad'] . $name ) ) {
+			$datei = wp_remote_get( $font_url, array( 'timeout' => 15 ) );
+			if ( is_wp_error( $datei ) || 200 !== wp_remote_retrieve_response_code( $datei ) ) {
+				return;
+			}
+			$wp_filesystem->put_contents( $dir['pfad'] . $name, wp_remote_retrieve_body( $datei ), FS_CHMOD_FILE );
+		}
+		$css = str_replace( $font_url, $dir['url'] . $name, $css );
+	}
+	$wp_filesystem->put_contents( $dir['pfad'] . md5( $src ) . '.css', $css, FS_CHMOD_FILE );
+}
+add_action( 'konformia_schriften_bauen', 'konformia_schriften_bauen' );
+
+function konformia_schriften_hints( $urls, $relation ) {
+	if ( ! get_option( 'konformia_lokale_schriften' ) || ! in_array( $relation, array( 'preconnect', 'dns-prefetch' ), true ) ) {
+		return $urls;
+	}
+	return array_values(
+		array_filter(
+			$urls,
+			function ( $u ) {
+				$href = is_array( $u ) ? ( $u['href'] ?? '' ) : $u;
+				return false === strpos( (string) $href, 'fonts.gstatic.com' ) && false === strpos( (string) $href, 'fonts.googleapis.com' );
+			}
+		)
+	);
+}
+add_filter( 'wp_resource_hints', 'konformia_schriften_hints', 20, 2 );
+
+function konformia_schriften_leeren() {
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	if ( WP_Filesystem() ) {
+		global $wp_filesystem;
+		$dir = konformia_schriften_dir();
+		$wp_filesystem->delete( $dir['pfad'], true );
+	}
+}
+
+function konformia_handle_schriften_submit() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'Keine Berechtigung.', 'konformia-shop-prufung' ), '', array( 'response' => 403 ) );
+	}
+	check_admin_referer( 'konformia_schriften_action', 'konformia_schriften_nonce' );
+	$an = isset( $_POST['konformia_schriften'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['konformia_schriften'] ) );
+	update_option( 'konformia_lokale_schriften', $an ? 1 : 0 );
+	if ( ! $an ) {
+		konformia_schriften_leeren();
+	}
+	konformia_redirect_to_page();
+}
+add_action( 'admin_post_konformia_schriften', 'konformia_handle_schriften_submit' );
+
+function konformia_render_schriften() {
+	$an     = (bool) get_option( 'konformia_lokale_schriften' );
+	$dir    = konformia_schriften_dir();
+	$fertig = is_dir( $dir['pfad'] ) ? count( (array) glob( $dir['pfad'] . '*.css' ) ) : 0;
+
+	echo '<div class="card" style="max-width:640px;">';
+	echo '<h2>' . esc_html__( 'Google Fonts lokal laden', 'konformia-shop-prufung' ) . '</h2>';
+	echo '<p>' . esc_html__( 'Lädt Ihr Theme Schriften von Google, geht dabei die IP-Adresse jeder Besucherin an Google, schon vor der Einwilligung. Eingeschaltet kopiert das Plugin die Schriften einmal auf Ihren Server und bindet sie von dort ein.', 'konformia-shop-prufung' ) . '</p>';
+	if ( $an ) {
+		if ( $fertig ) {
+			/* translators: %d: Anzahl der lokal gespeicherten Schrift-Stylesheets */
+			echo '<p><strong>' . esc_html( sprintf( _n( 'Eingeschaltet. %d Schrift-Stylesheet kommt jetzt von Ihrem Server.', 'Eingeschaltet. %d Schrift-Stylesheets kommen jetzt von Ihrem Server.', $fertig, 'konformia-shop-prufung' ), $fertig ) ) . '</strong></p>';
+		} else {
+			echo '<p><strong>' . esc_html__( 'Eingeschaltet. Die Schriften werden beim nächsten Aufruf Ihrer Seite kopiert; danach den Shop erneut prüfen.', 'konformia-shop-prufung' ) . '</strong></p>';
+		}
+	}
+	echo '<p>' . esc_html__( 'Erfasst Schriften, die über WordPress eingebunden sind. Steht eine Einbindung fest im Theme oder lädt ein Seitenbaukasten sie selbst, bleibt sie; die nächste Prüfung zeigt das.', 'konformia-shop-prufung' ) . '</p>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+	wp_nonce_field( 'konformia_schriften_action', 'konformia_schriften_nonce' );
+	echo '<input type="hidden" name="action" value="konformia_schriften" />';
+	echo '<input type="hidden" name="konformia_schriften" value="' . ( $an ? '0' : '1' ) . '" />';
+	echo '<p><button type="submit" class="button' . ( $an ? '' : ' button-primary' ) . '">' . ( $an ? esc_html__( 'Ausschalten', 'konformia-shop-prufung' ) : esc_html__( 'Einschalten', 'konformia-shop-prufung' ) ) . '</button></p>';
+	echo '</form>';
+	echo '</div>';
+}
+
 function konformia_render_admin_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( esc_html__( 'Keine Berechtigung.', 'konformia-shop-prufung' ), '', array( 'response' => 403 ) );
@@ -383,6 +532,8 @@ function konformia_render_admin_page() {
 		echo '<p><a href="https://konformia.at/anmelden" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Schon Kunde? Anmelden', 'konformia-shop-prufung' ) . '</a></p>';
 		echo '</div>';
 	}
+
+	konformia_render_schriften();
 
 	echo '</div>';
 }
