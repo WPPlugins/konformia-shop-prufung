@@ -1,10 +1,10 @@
-=== Konformia Shop-Prüfung ===
+=== Konformia Shop Check ===
 Contributors: immsch
 Tags: accessibility, alt text, cookie consent, google fonts, woocommerce
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,7 +45,7 @@ or approve it:
   your own server once and serves them from there.
 * Load videos and maps only after a click: YouTube, Vimeo and Google Maps
   embeds in your content show a button instead and load only when clicked.
-* WooCommerce order button "Zahlungspflichtig bestellen" (classic checkout).
+* WooCommerce order button "Place order with obligation to pay", in German "Zahlungspflichtig bestellen" (classic checkout).
 
 **3. Fixes as a task list.** In the konformia.at account, the "Fixes" tab
 lists every fix for the shop as a task, ordered by where the work is done:
@@ -66,9 +66,9 @@ task list, a check every week with an e-mail when something changes, a
 dashboard and the report as PDF. The account starts as a free 14-day trial
 (no card, ends by itself) from the report page.
 
-Usage: under Tools -> Shop prüfen, choose the markets the shop sells to
-(EU and/or USA) and click "Shop jetzt prüfen". The fixes are on the same
-page under "Sofort beheben".
+Usage: under Tools -> Check shop, choose the markets the shop sells to
+(EU and/or USA) and click "Check shop now". The fixes are on the same
+page under "Fix now".
 
 The plugin's own screens are in German.
 
@@ -76,8 +76,8 @@ The plugin's own screens are in German.
 
 1. Upload the plugin folder to wp-content/plugins/, or install it as a ZIP file.
 2. Activate the plugin under "Plugins".
-3. In wp-admin, go to "Tools -> Shop prüfen", choose the markets and click
-   "Shop jetzt prüfen".
+3. In wp-admin, go to "Tools -> Check shop", choose the markets and click
+   "Check shop now".
 
 == Frequently Asked Questions ==
 
@@ -93,7 +93,7 @@ plugin are free.
 
 = Does the plugin change anything in my shop? =
 
-Only what you switch on or approve under "Sofort beheben": alt texts you
+Only what you switch on or approve under "Fix now": alt texts you
 tick are saved to the media library, Google Fonts are served from your
 server, embeds load after a click, and the WooCommerce order button gets a
 new label. Switching a fix off undoes it; saved alt texts stay. The check
@@ -126,14 +126,14 @@ cannot reach this shop's /wp-json/konformia/v1/verify route from outside.
 
 = How often can I check a shop before it costs anything? =
 
-One check per shop is free for 30 days. Clicking "Shop jetzt prüfen"
+One check per shop is free for 30 days. Clicking "Check shop now"
 again within that time shows the existing report instead of creating a
 new one.
 
 == Screenshots ==
 
-1. The "Shop prüfen" tools page with the market selector (EU/USA) and the
-   "Shop jetzt prüfen" button.
+1. The "Check shop" tools page with the market selector (EU/USA) and the
+   "Check shop now" button.
 2. The result view after a completed check, with the numbers and the link
    to the report.
 
@@ -146,7 +146,7 @@ What is sent: this shop's hostname, the chosen markets (EU and/or USA),
 and a randomly generated secret that only proves this plugin is running on
 this shop. No customer data, orders, or shop content is transmitted.
 
-When: only when "Shop jetzt prüfen" is actively clicked in wp-admin, and
+When: only when "Check shop now" is actively clicked in wp-admin, and
 afterward while the result is being polled.
 
 What for: konformia.at then opens the shop's public pages like a visitor
@@ -162,9 +162,13 @@ https://konformia.at/datenschutz
 
 == Changelog ==
 
+= 1.4.1 =
+* English and German: the plugin follows the WordPress language (German for de_DE, de_DE_formal, de_AT, de_CH, English otherwise).
+* The order button text follows the shop language.
+
 = 1.4.0 =
 * Each fix has its own anchor: the "Fix in WordPress" link in the konformia.at account opens this page with the matching fix highlighted.
-* New one-click fixes under "Sofort beheben": alt text for media library images (suggestion, saved only when ticked), YouTube/Vimeo/Google Maps embeds load only after a click, WooCommerce order button "Zahlungspflichtig bestellen".
+* New one-click fixes under "Fix now": alt text for media library images (suggestion, saved only when ticked), YouTube/Vimeo/Google Maps embeds load only after a click, WooCommerce order button "Zahlungspflichtig bestellen".
 * Choose the markets the shop sells to (EU, USA) instead of a country. Existing settings Austria/Germany count as EU.
 * The check no longer covers legal texts; the list of affected legal pages is gone.
 
@@ -181,6 +185,9 @@ https://konformia.at/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.4.1 =
+The plugin is now in English and German, following the WordPress language.
 
 = 1.4.0 =
 One-click fixes for alt text, embeds and the order button; market (EU/USA) instead of country.

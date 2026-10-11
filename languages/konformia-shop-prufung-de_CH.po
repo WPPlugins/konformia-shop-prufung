@@ -1,0 +1,193 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Konformia Shop Check\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: de_CH\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Konformia Shop Check"
+msgstr "Konformia Shop-Prüfung"
+
+msgid "Checks for free on konformia.at what your shop does technically: accessibility, tracking before consent, the reject button, checkout and data flows. Fixes some of it in one click: images without alt text, Google Fonts, videos and maps only after a click, the order button."
+msgstr "Prüft kostenlos auf konformia.at, was Ihr Shop technisch tut: Barrierefreiheit, Tracking vor der Einwilligung, Ablehnen-Knopf, Kasse und Datenflüsse. Behebt einiges mit einem Klick: Bilder ohne Alternativtext, Google Fonts, Videos und Karten erst nach Klick, Bestellknopf."
+
+msgid "No secret available."
+msgstr "Kein Geheimnis vorhanden."
+
+msgid "Check shop"
+msgstr "Shop prüfen"
+
+msgid "This is taking longer than expected. Please reload this page shortly."
+msgstr "Das dauert länger als erwartet. Bitte laden Sie diese Seite in Kürze neu."
+
+msgid "Permission denied."
+msgstr "Keine Berechtigung."
+
+msgid "The shop address could not be determined."
+msgstr "Die Shop-Adresse konnte nicht ermittelt werden."
+
+msgid "The connection to konformia.at failed. Please try again later."
+msgstr "Die Verbindung zu konformia.at ist fehlgeschlagen. Bitte später erneut versuchen."
+
+msgid "Unexpected response from konformia.at. Please try again later."
+msgstr "Unerwartete Antwort von konformia.at. Bitte später erneut versuchen."
+
+msgid "Retrying the connection ..."
+msgstr "Verbindung wird erneut versucht ..."
+
+msgid "The job is no longer known. Please check again."
+msgstr "Der Auftrag ist nicht mehr bekannt. Bitte erneut prüfen."
+
+msgid "Unexpected response from konformia.at."
+msgstr "Unerwartete Antwort von konformia.at."
+
+msgid "The check failed."
+msgstr "Die Prüfung ist fehlgeschlagen."
+
+msgid "Load Google Fonts locally"
+msgstr "Google Fonts lokal laden"
+
+msgid "If your theme loads fonts from Google, every visitor's IP address goes to Google, before consent. When switched on, the plugin copies the fonts to your server once and serves them from there."
+msgstr "Lädt Ihr Theme Schriften von Google, geht dabei die IP-Adresse jeder Besucherin an Google, schon vor der Einwilligung. Eingeschaltet kopiert das Plugin die Schriften einmal auf Ihren Server und bindet sie von dort ein."
+
+msgid "On. %d font stylesheet now comes from your server."
+msgid_plural "On. %d font stylesheets now come from your server."
+msgstr[0] "Eingeschaltet. %d Schrift-Stylesheet kommt jetzt von Ihrem Server."
+msgstr[1] "Eingeschaltet. %d Schrift-Stylesheets kommen jetzt von Ihrem Server."
+
+msgid "On. The fonts are copied the next time your site is visited; then check the shop again."
+msgstr "Eingeschaltet. Die Schriften werden beim nächsten Aufruf Ihrer Seite kopiert; danach den Shop erneut prüfen."
+
+msgid "Covers fonts loaded through WordPress. If the theme hard-codes them or a page builder loads them itself, they stay; the next check shows it."
+msgstr "Erfasst Schriften, die über WordPress eingebunden sind. Steht eine Einbindung fest im Theme oder lädt ein Seitenbaukasten sie selbst, bleibt sie; die nächste Prüfung zeigt das."
+
+msgid "Switch off"
+msgstr "Ausschalten"
+
+msgid "Switch on"
+msgstr "Einschalten"
+
+msgid "On. Check the shop again afterwards."
+msgstr "Eingeschaltet. Den Shop danach erneut prüfen."
+
+msgid "Place order with obligation to pay"
+msgstr "Zahlungspflichtig bestellen"
+
+msgid "Load content from %s"
+msgstr "Inhalt von %s laden"
+
+msgid "Loading sends data to %s."
+msgstr "Beim Laden gehen Daten an %s."
+
+msgid "Images without alt text"
+msgstr "Bilder ohne Alternativtext"
+
+msgid "An image without alt text is invisible to people using a screen reader. The suggestion comes from the product or file name; only what you tick is saved. Leave purely decorative images empty."
+msgstr "Ein Bild ohne Alternativtext ist für Menschen mit Screenreader unsichtbar. Der Vorschlag kommt aus dem Produkt- oder Dateinamen; gespeichert wird nur, was Sie ankreuzen. Rein dekorative Bilder lassen Sie leer."
+
+msgid "Every image in the media library has alt text."
+msgstr "In der Mediathek hat jedes Bild einen Alternativtext."
+
+msgid "Apply"
+msgstr "Übernehmen"
+
+msgid "Image"
+msgstr "Bild"
+
+msgid "Alt text"
+msgstr "Alternativtext"
+
+msgid "Save this text"
+msgstr "Diesen Text speichern"
+
+msgid "Save ticked"
+msgstr "Angekreuzte speichern"
+
+msgid "Covers images from the media library, at most 30 at a time. Images the theme hard-codes are not listed here; the next check shows them."
+msgstr "Erfasst Bilder aus der Mediathek, höchstens 30 auf einmal. Bilder, die das Theme fest im Code einbindet, stehen hier nicht; die nächste Prüfung zeigt sie."
+
+msgid "Check your shop with Konformia"
+msgstr "Shop prüfen mit Konformia"
+
+msgid "Check for free what this shop does technically: accessibility, trackers before consent, whether the reject button works, checkout and data flows. The report shows every finding with its location; the fix for each point is in your account on konformia.at. No legal advice, no check of legal texts."
+msgstr "Prüfen Sie kostenlos, was dieser Shop technisch tut: Barrierefreiheit, Tracker vor der Einwilligung, ob der Ablehnen-Knopf wirkt, Kasse und Datenflüsse. Der Bericht zeigt jeden Befund mit Fundort; die Lösung zu jedem Punkt steht in Ihrem Konto auf konformia.at. Keine Rechtsberatung, keine Prüfung von Rechtstexten."
+
+msgid "The check is running ..."
+msgstr "Die Prüfung läuft ..."
+
+msgid "Which markets does the shop sell to?"
+msgstr "In welche Märkte verkauft der Shop?"
+
+msgid "EU"
+msgstr "EU"
+
+msgid "USA"
+msgstr "USA"
+
+msgid "Check shop now"
+msgstr "Shop jetzt prüfen"
+
+msgid "Last result"
+msgstr "Letztes Ergebnis"
+
+msgid "To fix:"
+msgstr "Zu beheben:"
+
+msgid "Notes:"
+msgstr "Hinweise:"
+
+msgid "Confirmed:"
+msgstr "Passend:"
+
+msgid "Not checkable:"
+msgstr "Nicht prüfbar:"
+
+msgid "The check is complete. We could not show the numbers here; the full report is ready."
+msgstr "Die Prüfung ist abgeschlossen. Die Zahlen konnten wir hier nicht anzeigen, der vollständige Bericht steht bereit."
+
+msgid "Open report"
+msgstr "Bericht öffnen"
+
+msgid "More with an account on konformia.at"
+msgstr "Mehr mit einem Konto auf konformia.at"
+
+msgid "The fix for every finding, as a task list sorted by where you do the work, with a jump to the right place here in wp-admin"
+msgstr "Zu jedem Befund die Lösung, als Aufgabenliste nach dem Ort der Arbeit, mit Sprung an die richtige Stelle hier im wp-admin"
+
+msgid "A check every week and an email when something changes"
+msgstr "Prüfung jede Woche und eine Mail, wenn sich etwas ändert"
+
+msgid "Dashboard for your shops, report as PDF"
+msgstr "Dashboard für Ihre Shops, Bericht als PDF"
+
+msgid "With Watchdog: a trust badge for your site"
+msgstr "Mit Watchdog: Prüfsiegel für Ihre Seite"
+
+msgid "14 days free, no card, ends on its own. Start the trial in the report with your email address."
+msgstr "14 Tage kostenlos, ohne Karte, endet von selbst. Den Test starten Sie im Bericht mit Ihrer E-Mail-Adresse."
+
+msgid "Already a customer? Sign in"
+msgstr "Schon Kunde? Anmelden"
+
+msgid "Fix now"
+msgstr "Sofort beheben"
+
+msgid "Load videos and maps only after a click"
+msgstr "Videos und Karten erst nach Klick laden"
+
+msgid "Embedded videos from YouTube and Vimeo and maps from Google Maps send data to the provider when the page loads, before consent. When switched on, the plugin shows a button in their place; they load only after the click."
+msgstr "Eingebettete Videos von YouTube und Vimeo und Karten von Google Maps senden beim Seitenaufruf Daten an den Anbieter, schon vor der Einwilligung. Eingeschaltet zeigt das Plugin an ihrer Stelle einen Knopf; geladen wird erst nach dem Klick."
+
+msgid "Covers embeds in the content of pages and posts. If your cookie banner already blocks these services with its own placeholder, leave this off."
+msgstr "Erfasst Einbettungen im Inhalt von Seiten und Beiträgen. Blockiert Ihr Cookie-Banner diese Dienste schon mit einem eigenen Platzhalter, lassen Sie das aus."
+
+msgid "Order button “Place order with obligation to pay”"
+msgstr "Bestellknopf „Zahlungspflichtig bestellen“"
+
+msgid "The button that submits the order must say clearly that the order costs money (Art. 8(2) Directive 2011/83/EU). When switched on, it reads “Place order with obligation to pay”, in German “Zahlungspflichtig bestellen”."
+msgstr "Die Schaltfläche, mit der die Bestellung abgeschickt wird, muss eindeutig sagen, dass die Bestellung etwas kostet (Art. 8 Abs. 2 Richtlinie 2011/83/EU). Eingeschaltet heisst sie „Zahlungspflichtig bestellen“."
+
+msgid "Applies to the classic WooCommerce checkout. In the block checkout, change the text in the block editor on the “Place order” block."
+msgstr "Gilt für die klassische WooCommerce-Kasse. In der Block-Kasse ändern Sie den Text im Block-Editor beim Block „Bestellung aufgeben“."

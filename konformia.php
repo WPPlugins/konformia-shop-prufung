@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: Konformia Shop-Prüfung
+ * Plugin Name: Konformia Shop Check
  * Plugin URI: https://konformia.at/wordpress
- * Description: Prüft kostenlos auf konformia.at, was Ihr Shop technisch tut: Barrierefreiheit, Tracking vor der Einwilligung, Ablehnen-Knopf, Kasse und Datenflüsse. Behebt einiges mit einem Klick: Bilder ohne Alternativtext, Google Fonts, Videos und Karten erst nach Klick, Bestellknopf.
- * Version: 1.4.0
+ * Description: Checks for free on konformia.at what your shop does technically: accessibility, tracking before consent, the reject button, checkout and data flows. Fixes some of it in one click: images without alt text, Google Fonts, videos and maps only after a click, the order button.
+ * Version: 1.4.1
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Konformia
@@ -11,6 +11,7 @@
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: konformia-shop-prufung
+ * Domain Path: /languages
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -18,6 +19,11 @@ defined( 'ABSPATH' ) || exit;
 define( 'KONFORMIA_API_BASE', 'https://konformia.at' );
 define( 'KONFORMIA_POLL_INTERVAL_MS', 2500 );
 define( 'KONFORMIA_POLL_MAX', 120 );
+
+function konformia_load_textdomain() {
+	load_plugin_textdomain( 'konformia-shop-prufung', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+}
+add_action( 'init', 'konformia_load_textdomain' );
 
 function konformia_generate_token() {
 	if ( function_exists( 'random_bytes' ) ) {
@@ -43,7 +49,7 @@ register_activation_hook( __FILE__, 'konformia_activate' );
 function konformia_rest_verify( WP_REST_Request $request ) {
 	$token = get_option( 'konformia_token' );
 	if ( empty( $token ) || ! is_string( $token ) ) {
-		return new WP_Error( 'konformia_no_token', __( 'Kein Geheimnis vorhanden.', 'konformia-shop-prufung' ), array( 'status' => 500 ) );
+		return new WP_Error( 'konformia_no_token', __( 'No secret available.', 'konformia-shop-prufung' ), array( 'status' => 500 ) );
 	}
 	return rest_ensure_response( array( 'token' => $token ) );
 }
@@ -63,8 +69,8 @@ add_action( 'rest_api_init', 'konformia_register_rest_routes' );
 
 function konformia_register_admin_page() {
 	$hook = add_management_page(
-		__( 'Konformia Shop-Prüfung', 'konformia-shop-prufung' ),
-		__( 'Shop prüfen', 'konformia-shop-prufung' ),
+		__( 'Konformia Shop Check', 'konformia-shop-prufung' ),
+		__( 'Check shop', 'konformia-shop-prufung' ),
 		'manage_options',
 		'konformia',
 		'konformia_render_admin_page'
@@ -89,7 +95,7 @@ function konformia_enqueue_admin_assets() {
 		'konformia-admin',
 		plugins_url( 'assets/konformia-admin.js', __FILE__ ),
 		array(),
-		'1.4.0',
+		'1.4.1',
 		true
 	);
 
@@ -103,7 +109,7 @@ function konformia_enqueue_admin_assets() {
 			'interval'  => KONFORMIA_POLL_INTERVAL_MS,
 			'maxPolls'  => KONFORMIA_POLL_MAX,
 			'i18n'      => array(
-				'dauert' => __( 'Das dauert länger als erwartet. Bitte laden Sie diese Seite in Kürze neu.', 'konformia-shop-prufung' ),
+				'dauert' => __( 'This is taking longer than expected. Please reload this page shortly.', 'konformia-shop-prufung' ),
 			),
 		)
 	);
@@ -158,7 +164,7 @@ function konformia_redirect_to_page() {
 
 function konformia_handle_scan_submit() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Keine Berechtigung.', 'konformia-shop-prufung' ), '', array( 'response' => 403 ) );
+		wp_die( esc_html__( 'Permission denied.', 'konformia-shop-prufung' ), '', array( 'response' => 403 ) );
 	}
 	check_admin_referer( 'konformia_scan_action', 'konformia_scan_nonce' );
 
@@ -177,7 +183,7 @@ function konformia_handle_scan_submit() {
 	$site = $site ? sanitize_text_field( $site ) : '';
 
 	if ( empty( $site ) ) {
-		update_option( 'konformia_last_error', __( 'Die Shop-Adresse konnte nicht ermittelt werden.', 'konformia-shop-prufung' ) );
+		update_option( 'konformia_last_error', __( 'The shop address could not be determined.', 'konformia-shop-prufung' ) );
 		konformia_redirect_to_page();
 	}
 
@@ -197,7 +203,7 @@ function konformia_handle_scan_submit() {
 	);
 
 	if ( is_wp_error( $response ) ) {
-		update_option( 'konformia_last_error', __( 'Die Verbindung zu konformia.at ist fehlgeschlagen. Bitte später erneut versuchen.', 'konformia-shop-prufung' ) );
+		update_option( 'konformia_last_error', __( 'The connection to konformia.at failed. Please try again later.', 'konformia-shop-prufung' ) );
 		delete_option( 'konformia_job' );
 		konformia_redirect_to_page();
 	}
@@ -216,7 +222,7 @@ function konformia_handle_scan_submit() {
 		update_option( 'konformia_last_error', sanitize_text_field( $body['fehler'] ) );
 		delete_option( 'konformia_job' );
 	} else {
-		update_option( 'konformia_last_error', __( 'Unerwartete Antwort von konformia.at. Bitte später erneut versuchen.', 'konformia-shop-prufung' ) );
+		update_option( 'konformia_last_error', __( 'Unexpected response from konformia.at. Please try again later.', 'konformia-shop-prufung' ) );
 		delete_option( 'konformia_job' );
 	}
 
@@ -226,7 +232,7 @@ add_action( 'admin_post_konformia_scan', 'konformia_handle_scan_submit' );
 
 function konformia_handle_poll() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_send_json_error( array( 'meldung' => __( 'Keine Berechtigung.', 'konformia-shop-prufung' ) ), 403 );
+		wp_send_json_error( array( 'meldung' => __( 'Permission denied.', 'konformia-shop-prufung' ) ), 403 );
 	}
 	check_ajax_referer( 'konformia_poll_action', 'nonce' );
 
@@ -243,7 +249,7 @@ function konformia_handle_poll() {
 		wp_send_json_success(
 			array(
 				'status'  => 'laeuft',
-				'schritt' => __( 'Verbindung wird erneut versucht ...', 'konformia-shop-prufung' ),
+				'schritt' => __( 'Retrying the connection ...', 'konformia-shop-prufung' ),
 			)
 		);
 	}
@@ -252,7 +258,7 @@ function konformia_handle_poll() {
 
 	if ( 404 === $code ) {
 		delete_option( 'konformia_job' );
-		update_option( 'konformia_last_error', __( 'Der Auftrag ist nicht mehr bekannt. Bitte erneut prüfen.', 'konformia-shop-prufung' ) );
+		update_option( 'konformia_last_error', __( 'The job is no longer known. Please check again.', 'konformia-shop-prufung' ) );
 		wp_send_json_success( array( 'status' => 'fehler' ) );
 	}
 
@@ -260,7 +266,7 @@ function konformia_handle_poll() {
 
 	if ( ! is_array( $body ) || empty( $body['status'] ) ) {
 		delete_option( 'konformia_job' );
-		update_option( 'konformia_last_error', __( 'Unerwartete Antwort von konformia.at.', 'konformia-shop-prufung' ) );
+		update_option( 'konformia_last_error', __( 'Unexpected response from konformia.at.', 'konformia-shop-prufung' ) );
 		wp_send_json_success( array( 'status' => 'fehler' ) );
 	}
 
@@ -280,7 +286,7 @@ function konformia_handle_poll() {
 		wp_send_json_success( array( 'status' => 'fertig' ) );
 	}
 
-	$meldung = isset( $body['meldung'] ) ? sanitize_text_field( $body['meldung'] ) : __( 'Die Prüfung ist fehlgeschlagen.', 'konformia-shop-prufung' );
+	$meldung = isset( $body['meldung'] ) ? sanitize_text_field( $body['meldung'] ) : __( 'The check failed.', 'konformia-shop-prufung' );
 	update_option( 'konformia_last_error', $meldung );
 	delete_option( 'konformia_job' );
 	wp_send_json_success( array( 'status' => 'fehler' ) );
@@ -398,7 +404,7 @@ function konformia_schriften_leeren() {
 
 function konformia_handle_schriften_submit() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Keine Berechtigung.', 'konformia-shop-prufung' ), '', array( 'response' => 403 ) );
+		wp_die( esc_html__( 'Permission denied.', 'konformia-shop-prufung' ), '', array( 'response' => 403 ) );
 	}
 	check_admin_referer( 'konformia_schriften_action', 'konformia_schriften_nonce' );
 	$an = isset( $_POST['konformia_schriften'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['konformia_schriften'] ) );
@@ -420,22 +426,22 @@ function konformia_render_schriften() {
 	$fertig = is_dir( $dir['pfad'] ) ? count( (array) glob( $dir['pfad'] . '*.css' ) ) : 0;
 
 	konformia_karte( 'schriften', '640px' );
-	echo '<h2>' . esc_html__( 'Google Fonts lokal laden', 'konformia-shop-prufung' ) . '</h2>';
-	echo '<p>' . esc_html__( 'Lädt Ihr Theme Schriften von Google, geht dabei die IP-Adresse jeder Besucherin an Google, schon vor der Einwilligung. Eingeschaltet kopiert das Plugin die Schriften einmal auf Ihren Server und bindet sie von dort ein.', 'konformia-shop-prufung' ) . '</p>';
+	echo '<h2>' . esc_html__( 'Load Google Fonts locally', 'konformia-shop-prufung' ) . '</h2>';
+	echo '<p>' . esc_html__( 'If your theme loads fonts from Google, every visitor\'s IP address goes to Google, before consent. When switched on, the plugin copies the fonts to your server once and serves them from there.', 'konformia-shop-prufung' ) . '</p>';
 	if ( $an ) {
 		if ( $fertig ) {
-			/* translators: %d: Anzahl der lokal gespeicherten Schrift-Stylesheets */
-			echo '<p><strong>' . esc_html( sprintf( _n( 'Eingeschaltet. %d Schrift-Stylesheet kommt jetzt von Ihrem Server.', 'Eingeschaltet. %d Schrift-Stylesheets kommen jetzt von Ihrem Server.', $fertig, 'konformia-shop-prufung' ), $fertig ) ) . '</strong></p>';
+			/* translators: %d: number of font stylesheets stored locally */
+			echo '<p><strong>' . esc_html( sprintf( _n( 'On. %d font stylesheet now comes from your server.', 'On. %d font stylesheets now come from your server.', $fertig, 'konformia-shop-prufung' ), $fertig ) ) . '</strong></p>';
 		} else {
-			echo '<p><strong>' . esc_html__( 'Eingeschaltet. Die Schriften werden beim nächsten Aufruf Ihrer Seite kopiert; danach den Shop erneut prüfen.', 'konformia-shop-prufung' ) . '</strong></p>';
+			echo '<p><strong>' . esc_html__( 'On. The fonts are copied the next time your site is visited; then check the shop again.', 'konformia-shop-prufung' ) . '</strong></p>';
 		}
 	}
-	echo '<p>' . esc_html__( 'Erfasst Schriften, die über WordPress eingebunden sind. Steht eine Einbindung fest im Theme oder lädt ein Seitenbaukasten sie selbst, bleibt sie; die nächste Prüfung zeigt das.', 'konformia-shop-prufung' ) . '</p>';
+	echo '<p>' . esc_html__( 'Covers fonts loaded through WordPress. If the theme hard-codes them or a page builder loads them itself, they stay; the next check shows it.', 'konformia-shop-prufung' ) . '</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	wp_nonce_field( 'konformia_schriften_action', 'konformia_schriften_nonce' );
 	echo '<input type="hidden" name="action" value="konformia_schriften" />';
 	echo '<input type="hidden" name="konformia_schriften" value="' . ( $an ? '0' : '1' ) . '" />';
-	echo '<p><button type="submit" class="button' . ( $an ? '' : ' button-primary' ) . '">' . ( $an ? esc_html__( 'Ausschalten', 'konformia-shop-prufung' ) : esc_html__( 'Einschalten', 'konformia-shop-prufung' ) ) . '</button></p>';
+	echo '<p><button type="submit" class="button' . ( $an ? '' : ' button-primary' ) . '">' . ( $an ? esc_html__( 'Switch off', 'konformia-shop-prufung' ) : esc_html__( 'Switch on', 'konformia-shop-prufung' ) ) . '</button></p>';
 	echo '</form>';
 	echo '</div>';
 }
@@ -446,7 +452,7 @@ function konformia_render_schalter( $option, $titel, $text, $grenze, $fix ) {
 	echo '<h2>' . esc_html( $titel ) . '</h2>';
 	echo '<p>' . esc_html( $text ) . '</p>';
 	if ( $an ) {
-		echo '<p><strong>' . esc_html__( 'Eingeschaltet. Den Shop danach erneut prüfen.', 'konformia-shop-prufung' ) . '</strong></p>';
+		echo '<p><strong>' . esc_html__( 'On. Check the shop again afterwards.', 'konformia-shop-prufung' ) . '</strong></p>';
 	}
 	echo '<p>' . esc_html( $grenze ) . '</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
@@ -454,14 +460,14 @@ function konformia_render_schalter( $option, $titel, $text, $grenze, $fix ) {
 	echo '<input type="hidden" name="action" value="konformia_schalter" />';
 	echo '<input type="hidden" name="konformia_option" value="' . esc_attr( $option ) . '" />';
 	echo '<input type="hidden" name="konformia_wert" value="' . ( $an ? '0' : '1' ) . '" />';
-	echo '<p><button type="submit" class="button' . ( $an ? '' : ' button-primary' ) . '">' . ( $an ? esc_html__( 'Ausschalten', 'konformia-shop-prufung' ) : esc_html__( 'Einschalten', 'konformia-shop-prufung' ) ) . '</button></p>';
+	echo '<p><button type="submit" class="button' . ( $an ? '' : ' button-primary' ) . '">' . ( $an ? esc_html__( 'Switch off', 'konformia-shop-prufung' ) : esc_html__( 'Switch on', 'konformia-shop-prufung' ) ) . '</button></p>';
 	echo '</form>';
 	echo '</div>';
 }
 
 function konformia_handle_schalter_submit() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Keine Berechtigung.', 'konformia-shop-prufung' ), '', array( 'response' => 403 ) );
+		wp_die( esc_html__( 'Permission denied.', 'konformia-shop-prufung' ), '', array( 'response' => 403 ) );
 	}
 	check_admin_referer( 'konformia_schalter_action', 'konformia_schalter_nonce' );
 	$option = isset( $_POST['konformia_option'] ) ? sanitize_key( wp_unslash( $_POST['konformia_option'] ) ) : '';
@@ -474,7 +480,7 @@ function konformia_handle_schalter_submit() {
 add_action( 'admin_post_konformia_schalter', 'konformia_handle_schalter_submit' );
 
 function konformia_bestellknopf_text( $text ) {
-	return get_option( 'konformia_bestellknopf' ) ? __( 'Zahlungspflichtig bestellen', 'konformia-shop-prufung' ) : $text;
+	return get_option( 'konformia_bestellknopf' ) ? __( 'Place order with obligation to pay', 'konformia-shop-prufung' ) : $text;
 }
 add_filter( 'woocommerce_order_button_text', 'konformia_bestellknopf_text', 20 );
 
@@ -508,10 +514,10 @@ function konformia_embeds_ersetzen( $html ) {
 				return $m[0];
 			}
 			wp_enqueue_script( 'konformia-embeds' );
-			/* translators: %s: Name des Anbieters, etwa YouTube */
-			$knopf = sprintf( __( 'Inhalt von %s laden', 'konformia-shop-prufung' ), $anbieter );
-			/* translators: %s: Name des Anbieters, etwa YouTube */
-			$hinweis = sprintf( __( 'Beim Laden gehen Daten an %s.', 'konformia-shop-prufung' ), $anbieter );
+			/* translators: %s: provider name, for example YouTube */
+			$knopf = sprintf( __( 'Load content from %s', 'konformia-shop-prufung' ), $anbieter );
+			/* translators: %s: provider name, for example YouTube */
+			$hinweis = sprintf( __( 'Loading sends data to %s.', 'konformia-shop-prufung' ), $anbieter );
 			return '<div class="konformia-embed" style="border:1px solid #ccc;padding:1.5em;text-align:center;aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.5em;">'
 				. '<button type="button" class="konformia-embed-laden">' . esc_html( $knopf ) . '</button>'
 				. '<small>' . esc_html( $hinweis ) . '</small>'
@@ -524,7 +530,7 @@ add_filter( 'the_content', 'konformia_embeds_ersetzen', 99 );
 add_filter( 'embed_oembed_html', 'konformia_embeds_ersetzen', 99 );
 
 function konformia_embeds_skript() {
-	wp_register_script( 'konformia-embeds', plugins_url( 'assets/konformia-embeds.js', __FILE__ ), array(), '1.4.0', true );
+	wp_register_script( 'konformia-embeds', plugins_url( 'assets/konformia-embeds.js', __FILE__ ), array(), '1.4.1', true );
 }
 add_action( 'wp_enqueue_scripts', 'konformia_embeds_skript' );
 
@@ -564,35 +570,35 @@ function konformia_alt_vorschlag( $id ) {
 function konformia_render_alt() {
 	$bilder = konformia_bilder_ohne_alt();
 	konformia_karte( 'alt', '860px' );
-	echo '<h2>' . esc_html__( 'Bilder ohne Alternativtext', 'konformia-shop-prufung' ) . '</h2>';
-	echo '<p>' . esc_html__( 'Ein Bild ohne Alternativtext ist für Menschen mit Screenreader unsichtbar. Der Vorschlag kommt aus dem Produkt- oder Dateinamen; gespeichert wird nur, was Sie ankreuzen. Rein dekorative Bilder lassen Sie leer.', 'konformia-shop-prufung' ) . '</p>';
+	echo '<h2>' . esc_html__( 'Images without alt text', 'konformia-shop-prufung' ) . '</h2>';
+	echo '<p>' . esc_html__( 'An image without alt text is invisible to people using a screen reader. The suggestion comes from the product or file name; only what you tick is saved. Leave purely decorative images empty.', 'konformia-shop-prufung' ) . '</p>';
 	if ( ! $bilder ) {
-		echo '<p><strong>' . esc_html__( 'In der Mediathek hat jedes Bild einen Alternativtext.', 'konformia-shop-prufung' ) . '</strong></p>';
+		echo '<p><strong>' . esc_html__( 'Every image in the media library has alt text.', 'konformia-shop-prufung' ) . '</strong></p>';
 		echo '</div>';
 		return;
 	}
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	wp_nonce_field( 'konformia_alt_action', 'konformia_alt_nonce' );
 	echo '<input type="hidden" name="action" value="konformia_alt" />';
-	echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Übernehmen', 'konformia-shop-prufung' ) . '</th><th>' . esc_html__( 'Bild', 'konformia-shop-prufung' ) . '</th><th>' . esc_html__( 'Alternativtext', 'konformia-shop-prufung' ) . '</th></tr></thead><tbody>';
+	echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Apply', 'konformia-shop-prufung' ) . '</th><th>' . esc_html__( 'Image', 'konformia-shop-prufung' ) . '</th><th>' . esc_html__( 'Alt text', 'konformia-shop-prufung' ) . '</th></tr></thead><tbody>';
 	foreach ( $bilder as $id ) {
 		$id = absint( $id );
 		echo '<tr>';
-		echo '<td><input type="checkbox" name="konformia_alt_ok[' . esc_attr( (string) $id ) . ']" value="1" aria-label="' . esc_attr__( 'Diesen Text speichern', 'konformia-shop-prufung' ) . '" /></td>';
+		echo '<td><input type="checkbox" name="konformia_alt_ok[' . esc_attr( (string) $id ) . ']" value="1" aria-label="' . esc_attr__( 'Save this text', 'konformia-shop-prufung' ) . '" /></td>';
 		echo '<td>' . wp_get_attachment_image( $id, array( 60, 60 ) ) . '</td>';
-		echo '<td><input type="text" class="regular-text" name="konformia_alt[' . esc_attr( (string) $id ) . ']" value="' . esc_attr( konformia_alt_vorschlag( $id ) ) . '" aria-label="' . esc_attr__( 'Alternativtext', 'konformia-shop-prufung' ) . '" /></td>';
+		echo '<td><input type="text" class="regular-text" name="konformia_alt[' . esc_attr( (string) $id ) . ']" value="' . esc_attr( konformia_alt_vorschlag( $id ) ) . '" aria-label="' . esc_attr__( 'Alt text', 'konformia-shop-prufung' ) . '" /></td>';
 		echo '</tr>';
 	}
 	echo '</tbody></table>';
-	echo '<p><button type="submit" class="button button-primary">' . esc_html__( 'Angekreuzte speichern', 'konformia-shop-prufung' ) . '</button></p>';
+	echo '<p><button type="submit" class="button button-primary">' . esc_html__( 'Save ticked', 'konformia-shop-prufung' ) . '</button></p>';
 	echo '</form>';
-	echo '<p>' . esc_html__( 'Erfasst Bilder aus der Mediathek, höchstens 30 auf einmal. Bilder, die das Theme fest im Code einbindet, stehen hier nicht; die nächste Prüfung zeigt sie.', 'konformia-shop-prufung' ) . '</p>';
+	echo '<p>' . esc_html__( 'Covers images from the media library, at most 30 at a time. Images the theme hard-codes are not listed here; the next check shows them.', 'konformia-shop-prufung' ) . '</p>';
 	echo '</div>';
 }
 
 function konformia_handle_alt_submit() {
 	if ( ! current_user_can( 'upload_files' ) ) {
-		wp_die( esc_html__( 'Keine Berechtigung.', 'konformia-shop-prufung' ), '', array( 'response' => 403 ) );
+		wp_die( esc_html__( 'Permission denied.', 'konformia-shop-prufung' ), '', array( 'response' => 403 ) );
 	}
 	check_admin_referer( 'konformia_alt_action', 'konformia_alt_nonce' );
 	$ok    = isset( $_POST['konformia_alt_ok'] ) && is_array( $_POST['konformia_alt_ok'] ) ? array_map( 'absint', array_keys( wp_unslash( $_POST['konformia_alt_ok'] ) ) ) : array();
@@ -612,7 +618,7 @@ add_action( 'admin_post_konformia_alt', 'konformia_handle_alt_submit' );
 
 function konformia_render_admin_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Keine Berechtigung.', 'konformia-shop-prufung' ), '', array( 'response' => 403 ) );
+		wp_die( esc_html__( 'Permission denied.', 'konformia-shop-prufung' ), '', array( 'response' => 403 ) );
 	}
 
 	$job = get_option( 'konformia_job', '' );
@@ -626,8 +632,8 @@ function konformia_render_admin_page() {
 	$markt       = konformia_markt();
 
 	echo '<div class="wrap">';
-	echo '<h1>' . esc_html__( 'Shop prüfen mit Konformia', 'konformia-shop-prufung' ) . '</h1>';
-	echo '<p>' . esc_html__( 'Prüfen Sie kostenlos, was dieser Shop technisch tut: Barrierefreiheit, Tracker vor der Einwilligung, ob der Ablehnen-Knopf wirkt, Kasse und Datenflüsse. Der Bericht zeigt jeden Befund mit Fundort; die Lösung zu jedem Punkt steht in Ihrem Konto auf konformia.at. Keine Rechtsberatung, keine Prüfung von Rechtstexten.', 'konformia-shop-prufung' ) . '</p>';
+	echo '<h1>' . esc_html__( 'Check your shop with Konformia', 'konformia-shop-prufung' ) . '</h1>';
+	echo '<p>' . esc_html__( 'Check for free what this shop does technically: accessibility, trackers before consent, whether the reject button works, checkout and data flows. The report shows every finding with its location; the fix for each point is in your account on konformia.at. No legal advice, no check of legal texts.', 'konformia-shop-prufung' ) . '</p>';
 
 	if ( $last_error ) {
 		echo '<div class="notice notice-error"><p>' . esc_html( $last_error ) . '</p></div>';
@@ -635,35 +641,35 @@ function konformia_render_admin_page() {
 
 	if ( $job ) {
 		echo '<div class="notice notice-info" id="konformia-status">';
-		echo '<p id="konformia-schritt">' . esc_html__( 'Die Prüfung läuft ...', 'konformia-shop-prufung' ) . '</p>';
+		echo '<p id="konformia-schritt">' . esc_html__( 'The check is running ...', 'konformia-shop-prufung' ) . '</p>';
 		echo '</div>';
 	} else {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'konformia_scan_action', 'konformia_scan_nonce' );
 		echo '<input type="hidden" name="action" value="konformia_scan" />';
 		echo '<fieldset>';
-		echo '<legend>' . esc_html__( 'In welche Märkte verkauft der Shop?', 'konformia-shop-prufung' ) . '</legend>';
+		echo '<legend>' . esc_html__( 'Which markets does the shop sell to?', 'konformia-shop-prufung' ) . '</legend>';
 		echo '<label style="margin-right:1.5em;"><input type="checkbox" name="konformia_markt_eu" value="1"' . checked( false !== strpos( $markt, 'EU' ), true, false ) . ' /> ' . esc_html__( 'EU', 'konformia-shop-prufung' ) . '</label>';
 		echo '<label><input type="checkbox" name="konformia_markt_us" value="1"' . checked( false !== strpos( $markt, 'US' ), true, false ) . ' /> ' . esc_html__( 'USA', 'konformia-shop-prufung' ) . '</label>';
 		echo '</fieldset>';
-		echo '<p><button type="submit" class="button button-primary">' . esc_html__( 'Shop jetzt prüfen', 'konformia-shop-prufung' ) . '</button></p>';
+		echo '<p><button type="submit" class="button button-primary">' . esc_html__( 'Check shop now', 'konformia-shop-prufung' ) . '</button></p>';
 		echo '</form>';
 	}
 
 	if ( ! empty( $last_result ) && is_array( $last_result ) ) {
 		$zahlen = isset( $last_result['zahlen'] ) && is_array( $last_result['zahlen'] ) ? $last_result['zahlen'] : null;
 
-		echo '<h2>' . esc_html__( 'Letztes Ergebnis', 'konformia-shop-prufung' ) . '</h2>';
+		echo '<h2>' . esc_html__( 'Last result', 'konformia-shop-prufung' ) . '</h2>';
 
 		if ( null !== $zahlen ) {
 			echo '<ul>';
-			echo '<li>' . esc_html__( 'Zu beheben:', 'konformia-shop-prufung' ) . ' ' . esc_html( (string) ( $zahlen['rot'] ?? 0 ) ) . '</li>';
-			echo '<li>' . esc_html__( 'Hinweise:', 'konformia-shop-prufung' ) . ' ' . esc_html( (string) ( $zahlen['gelb'] ?? 0 ) ) . '</li>';
-			echo '<li>' . esc_html__( 'Passend:', 'konformia-shop-prufung' ) . ' ' . esc_html( (string) ( $zahlen['gruen'] ?? 0 ) ) . '</li>';
-			echo '<li>' . esc_html__( 'Nicht prüfbar:', 'konformia-shop-prufung' ) . ' ' . esc_html( (string) ( $zahlen['unpruefbar'] ?? 0 ) ) . '</li>';
+			echo '<li>' . esc_html__( 'To fix:', 'konformia-shop-prufung' ) . ' ' . esc_html( (string) ( $zahlen['rot'] ?? 0 ) ) . '</li>';
+			echo '<li>' . esc_html__( 'Notes:', 'konformia-shop-prufung' ) . ' ' . esc_html( (string) ( $zahlen['gelb'] ?? 0 ) ) . '</li>';
+			echo '<li>' . esc_html__( 'Confirmed:', 'konformia-shop-prufung' ) . ' ' . esc_html( (string) ( $zahlen['gruen'] ?? 0 ) ) . '</li>';
+			echo '<li>' . esc_html__( 'Not checkable:', 'konformia-shop-prufung' ) . ' ' . esc_html( (string) ( $zahlen['unpruefbar'] ?? 0 ) ) . '</li>';
 			echo '</ul>';
 		} else {
-			echo '<p>' . esc_html__( 'Die Prüfung ist abgeschlossen. Die Zahlen konnten wir hier nicht anzeigen, der vollständige Bericht steht bereit.', 'konformia-shop-prufung' ) . '</p>';
+			echo '<p>' . esc_html__( 'The check is complete. We could not show the numbers here; the full report is ready.', 'konformia-shop-prufung' ) . '</p>';
 		}
 
 		if ( ! empty( $last_result['hinweis'] ) ) {
@@ -671,38 +677,38 @@ function konformia_render_admin_page() {
 		}
 
 		if ( ! empty( $last_result['href'] ) ) {
-			echo '<p><a href="' . esc_url( $last_result['href'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Bericht öffnen', 'konformia-shop-prufung' ) . '</a></p>';
+			echo '<p><a href="' . esc_url( $last_result['href'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Open report', 'konformia-shop-prufung' ) . '</a></p>';
 		}
 
 		echo '<div class="card" style="max-width:640px;">';
-		echo '<h2>' . esc_html__( 'Mehr mit einem Konto auf konformia.at', 'konformia-shop-prufung' ) . '</h2>';
+		echo '<h2>' . esc_html__( 'More with an account on konformia.at', 'konformia-shop-prufung' ) . '</h2>';
 		echo '<ul style="list-style:disc;padding-left:1.2em;">';
-		echo '<li>' . esc_html__( 'Zu jedem Befund die Lösung, als Aufgabenliste nach dem Ort der Arbeit, mit Sprung an die richtige Stelle hier im wp-admin', 'konformia-shop-prufung' ) . '</li>';
-		echo '<li>' . esc_html__( 'Prüfung jede Woche und eine Mail, wenn sich etwas ändert', 'konformia-shop-prufung' ) . '</li>';
-		echo '<li>' . esc_html__( 'Dashboard für Ihre Shops, Bericht als PDF', 'konformia-shop-prufung' ) . '</li>';
-		echo '<li>' . esc_html__( 'Mit Watchdog: Prüfsiegel für Ihre Seite', 'konformia-shop-prufung' ) . '</li>';
+		echo '<li>' . esc_html__( 'The fix for every finding, as a task list sorted by where you do the work, with a jump to the right place here in wp-admin', 'konformia-shop-prufung' ) . '</li>';
+		echo '<li>' . esc_html__( 'A check every week and an email when something changes', 'konformia-shop-prufung' ) . '</li>';
+		echo '<li>' . esc_html__( 'Dashboard for your shops, report as PDF', 'konformia-shop-prufung' ) . '</li>';
+		echo '<li>' . esc_html__( 'With Watchdog: a trust badge for your site', 'konformia-shop-prufung' ) . '</li>';
 		echo '</ul>';
-		echo '<p>' . esc_html__( '14 Tage kostenlos, ohne Karte, endet von selbst. Den Test starten Sie im Bericht mit Ihrer E-Mail-Adresse.', 'konformia-shop-prufung' ) . '</p>';
-		echo '<p><a href="https://konformia.at/anmelden" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Schon Kunde? Anmelden', 'konformia-shop-prufung' ) . '</a></p>';
+		echo '<p>' . esc_html__( '14 days free, no card, ends on its own. Start the trial in the report with your email address.', 'konformia-shop-prufung' ) . '</p>';
+		echo '<p><a href="https://konformia.at/anmelden" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Already a customer? Sign in', 'konformia-shop-prufung' ) . '</a></p>';
 		echo '</div>';
 	}
 
-	echo '<h2>' . esc_html__( 'Sofort beheben', 'konformia-shop-prufung' ) . '</h2>';
+	echo '<h2>' . esc_html__( 'Fix now', 'konformia-shop-prufung' ) . '</h2>';
 	konformia_render_alt();
 	konformia_render_schriften();
 	konformia_render_schalter(
 		'konformia_embeds',
-		__( 'Videos und Karten erst nach Klick laden', 'konformia-shop-prufung' ),
-		__( 'Eingebettete Videos von YouTube und Vimeo und Karten von Google Maps senden beim Seitenaufruf Daten an den Anbieter, schon vor der Einwilligung. Eingeschaltet zeigt das Plugin an ihrer Stelle einen Knopf; geladen wird erst nach dem Klick.', 'konformia-shop-prufung' ),
-		__( 'Erfasst Einbettungen im Inhalt von Seiten und Beiträgen. Blockiert Ihr Cookie-Banner diese Dienste schon mit einem eigenen Platzhalter, lassen Sie das aus.', 'konformia-shop-prufung' ),
+		__( 'Load videos and maps only after a click', 'konformia-shop-prufung' ),
+		__( 'Embedded videos from YouTube and Vimeo and maps from Google Maps send data to the provider when the page loads, before consent. When switched on, the plugin shows a button in their place; they load only after the click.', 'konformia-shop-prufung' ),
+		__( 'Covers embeds in the content of pages and posts. If your cookie banner already blocks these services with its own placeholder, leave this off.', 'konformia-shop-prufung' ),
 		'embeds'
 	);
 	if ( class_exists( 'WooCommerce' ) ) {
 		konformia_render_schalter(
 			'konformia_bestellknopf',
-			__( 'Bestellknopf „Zahlungspflichtig bestellen“', 'konformia-shop-prufung' ),
-			__( 'Die Schaltfläche, mit der die Bestellung abgeschickt wird, muss eindeutig sagen, dass die Bestellung etwas kostet (Art. 8 Abs. 2 Richtlinie 2011/83/EU). Eingeschaltet heißt sie „Zahlungspflichtig bestellen“.', 'konformia-shop-prufung' ),
-			__( 'Gilt für die klassische WooCommerce-Kasse. In der Block-Kasse ändern Sie den Text im Block-Editor beim Block „Bestellung aufgeben“.', 'konformia-shop-prufung' ),
+			__( 'Order button “Place order with obligation to pay”', 'konformia-shop-prufung' ),
+			__( 'The button that submits the order must say clearly that the order costs money (Art. 8(2) Directive 2011/83/EU). When switched on, it reads “Place order with obligation to pay”, in German “Zahlungspflichtig bestellen”.', 'konformia-shop-prufung' ),
+			__( 'Applies to the classic WooCommerce checkout. In the block checkout, change the text in the block editor on the “Place order” block.', 'konformia-shop-prufung' ),
 			'bestellknopf'
 		);
 	}
