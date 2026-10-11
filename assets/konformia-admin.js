@@ -1,6 +1,14 @@
 ( function () {
 	'use strict';
 
+	var fix = new URLSearchParams( window.location.search ).get( 'konformia_fix' );
+	var karte = fix && /^[a-z]+$/.test( fix ) ? document.getElementById( 'konformia-fix-' + fix ) : null;
+	if ( karte ) {
+		karte.style.outline = '2px solid #2271b1';
+		karte.style.outlineOffset = '2px';
+		karte.scrollIntoView();
+	}
+
 	if ( typeof konformiaAdmin === 'undefined' || ! konformiaAdmin.job ) {
 		return;
 	}

@@ -1,91 +1,109 @@
 === Konformia Shop-Prüfung ===
 Contributors: immsch
-Tags: dsgvo, impressum, datenschutz, barrierefreiheit, dark-patterns
+Tags: accessibility, alt text, cookie consent, google fonts, woocommerce
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Checks Impressum, Rechtstexte, tracking, prices, payment, accessibility and dark patterns, free.
+Free technical check of your shop (accessibility, trackers before consent, checkout), with one-click fixes for common findings in wp-admin.
 
 == Description ==
 
-This plugin sends this shop's address to konformia.at on request and then
-shows the numbers from the free check: possible gaps, notes, matching
-points, and points that could not be checked, plus a link to the report
-in a new tab. The report preview shows the first three possible gaps in
-full.
+The plugin has two parts.
 
-With an account at konformia.at you get more than the plugin shows: all
-findings with location and reasoning, a check every week with an e-mail
-when something changes, a dashboard for your shops and the report as PDF.
-The account starts as a 14-day free trial (no card, ends by itself) from
-the report page. With a Watchdog or Agentur subscription you also get the
-"Laufend geprüft" seal for your site.
+**1. A free check at konformia.at.** On request, the plugin sends this
+shop's address to konformia.at and shows the numbers from the check: points
+to fix, notes, confirmed points and points that could not be checked, plus a
+link to the report. The report shows every finding with where it was found
+and how much work it is. Checked:
 
-Checked topics:
+* Accessibility: automated test (axe-core, WCAG 2.1 AA) on the home page, a
+  product page and the checkout, and whether an accessibility statement
+  exists (European Accessibility Act, Directive (EU) 2019/882)
+* Trackers and cookies that load before the consent banner is answered, and
+  whether the "reject" button really blocks them, with the fix for your
+  banner tool (Cookiebot, Usercentrics, Borlabs Cookie, Complianz and others)
+  and Google Tag Manager
+* Checkout: the wording of the order button and a button to withdraw from
+  the contract
+* Manufacturer details on product pages (GPSR)
+* Dark patterns: restarting countdowns, pre-ticked paid add-ons, fees added
+  late
+* Data flows: servers outside the EU, resources loaded without HTTPS, and
+  trackers hidden behind the shop's own subdomain (CNAME cloaking)
 
-* Impressum: mandatory disclosures for Austria/Germany, plus VAT ID and e-mail
-* Datenschutzerklärung, AGB and Widerrufsrecht/Rücktrittsrecht (the FAGG/BGB
-  right of withdrawal), compared against what the shop actually loads
-* Trackers that fire before the cookie-banner is confirmed, and whether the
-  "reject" button actually works
-* Server location of loaded services, and tracker subdomains cloaked behind
-  the shop's own hostname (CNAME cloaking)
-* Grundpreis, shipping cost and delivery time on product pages
-* Payment providers shown only in the cart or checkout
-* Wording of the order button and, where it applies, the withdrawal button
-* Pre-ticked consent checkboxes, and outdated legal references still cited
-  in the texts (for example an expired framework)
-* Whether the legal texts read like a template copied from the other
-  country's law
-* Accessibility (WCAG 2.1 AA under BaFG/BFSG) and dark patterns (countdowns,
-  pre-ticked add-ons, costs added late) on homepage, product page and
-  checkout: the finding, count and legal basis are free; the page-by-page
-  detail needs a Watchdog or Agentur subscription at konformia.at
+**2. One-click fixes in wp-admin.** Each one is off until you switch it on
+or approve it:
 
-The plugin does not label anything a violation, and it is not legal
-advice. It writes nothing to the shop, does not suggest wording, and does
-not store credentials. Ownership is proven only through a randomly
-generated secret that is served over a publicly readable route of this
-shop and matched by konformia.at itself.
+* Images without alternative text: a list of media library images without
+  alt text, with a suggestion from the product or file name. Only the rows
+  you tick are saved.
+* Load Google Fonts locally: copies the Google Fonts your theme enqueues to
+  your own server once and serves them from there.
+* Load videos and maps only after a click: YouTube, Vimeo and Google Maps
+  embeds in your content show a button instead and load only when clicked.
+* WooCommerce order button "Zahlungspflichtig bestellen" (classic checkout).
 
-Which of the above actually run depends on the chosen country: a few checks
-apply only in Austria or only in Germany, since the underlying law differs.
+**3. Fixes as a task list.** In the konformia.at account, the "Fixes" tab
+lists every fix for the shop as a task, ordered by where the work is done:
+in your consent tool, in WooCommerce, in the theme, at your domain provider.
+Each task has the menu path, a copy button for what to enter (script
+address, attribute, DNS record) and a "Fix in WordPress" link that opens the
+matching switch on this plugin's page in your own wp-admin. konformia.at
+never changes your site remotely; you click there, logged in as yourself.
+A task disappears as soon as the next check no longer finds the problem.
 
-Usage: under Tools -> Shop prüfen, choose the country and click "Shop
-jetzt prüfen". The plugin then polls konformia.at for progress and shows
-the numbers plus the link to the report.
+The plugin does not give legal advice and does not check or write legal
+texts. Ownership of the shop is proven only through a randomly generated
+secret that is served over a publicly readable route of this shop and
+matched by konformia.at itself.
 
-The plugin's own screens are in German, since the service is built for
-shop owners in Austria and Germany.
+With an account at konformia.at you get the fix for every finding as a
+task list, a check every week with an e-mail when something changes, a
+dashboard and the report as PDF. The account starts as a free 14-day trial
+(no card, ends by itself) from the report page.
+
+Usage: under Tools -> Shop prüfen, choose the markets the shop sells to
+(EU and/or USA) and click "Shop jetzt prüfen". The fixes are on the same
+page under "Sofort beheben".
+
+The plugin's own screens are in German.
 
 == Installation ==
 
 1. Upload the plugin folder to wp-content/plugins/, or install it as a ZIP file.
 2. Activate the plugin under "Plugins".
-3. In wp-admin, go to "Tools -> Shop prüfen", choose the country, and
-   click "Shop jetzt prüfen".
+3. In wp-admin, go to "Tools -> Shop prüfen", choose the markets and click
+   "Shop jetzt prüfen".
 
 == Frequently Asked Questions ==
 
 = Does the check cost anything? =
 
-The check is free, one per shop every 30 days. The report preview shows
-the totals, the checked areas and the first three possible gaps in full.
-All findings, weekly checks and the account dashboard come with the free
-14-day trial, started with your e-mail address on the report page. After
-that, Watchdog and Agentur are paid subscriptions at konformia.at; the
-trial ends by itself and is never converted automatically.
+The check is free, one per shop every 30 days. The report shows every
+finding with where it was found and how much work it is. The fixes, weekly
+checks and the dashboard come with the free 14-day trial (no card),
+started with your e-mail address on the report page. After that,
+Watchdog and Agentur are paid subscriptions at konformia.at; the trial ends
+by itself and is never converted automatically. The one-click fixes in the
+plugin are free.
 
-= What is the dashboard? =
+= Does the plugin change anything in my shop? =
 
-Your account at konformia.at. It lists your shops with their open points,
-the history of every check, the report as PDF, and settings such as the
-country. You log in with the link from our e-mail or under
-https://konformia.at/anmelden. The plugin itself stores no account data.
+Only what you switch on or approve under "Sofort beheben": alt texts you
+tick are saved to the media library, Google Fonts are served from your
+server, embeds load after a click, and the WooCommerce order button gets a
+new label. Switching a fix off undoes it; saved alt texts stay. The check
+itself writes nothing to the shop.
+
+= Why does the market matter? =
+
+The duties in the report depend on where the shop sells, not where the
+company sits. With "EU" the report shows the EU checks. Checks for the US
+are in progress; the report says so.
 
 = How does konformia.at know this shop belongs to me? =
 
@@ -94,63 +112,61 @@ On activation, the plugin creates a random secret and serves it at
 same secret along, and konformia.at fetches the route itself and
 compares the two values. Ownership only counts as proven on a match.
 
-= Does the plugin change anything in my shop? =
-
-No. It does not read content from the shop and does not write anything
-to it. It only triggers the scan at konformia.at and shows its numbers
-and report link in wp-admin.
-
 = Where does the report live? =
 
 It sits at a separate, non-discoverable address at konformia.at and is
-not copied into the shop. The link stays saved in wp-admin even after
-the underlying check has long since finished.
+not copied into the shop.
 
 = The plugin reports an error even though the shop is online. Why? =
 
 The most common reason: the shop is not publicly reachable, for example
 because of a password on the front page, a maintenance page, a firewall,
-or a staging environment without a public address. In that case,
-ownership proof fails because konformia.at cannot reach this shop's
-/wp-json/konformia/v1/verify route from outside, and an error message
-appears instead of a result. The plugin itself is not broken in this
-case.
+or a staging environment without a public address. Then konformia.at
+cannot reach this shop's /wp-json/konformia/v1/verify route from outside.
 
 = How often can I check a shop before it costs anything? =
 
 One check per shop is free for 30 days. Clicking "Shop jetzt prüfen"
-again within that time shows the existing report at konformia.at
-instead of creating a new one.
+again within that time shows the existing report instead of creating a
+new one.
 
 == Screenshots ==
 
-1. The "Shop prüfen" tools page with the country selector
-   (Austria/Germany) and the "Shop jetzt prüfen" button.
-2. The result view after a completed check, showing the numbers for
-   possible gaps, notes, matching points, points that could not be
-   checked, and the link to the report.
+1. The "Shop prüfen" tools page with the market selector (EU/USA) and the
+   "Shop jetzt prüfen" button.
+2. The result view after a completed check, with the numbers and the link
+   to the report.
 
 == External services ==
 
 This plugin connects to the external service konformia.at to check this
-shop for possible gaps in legally required texts.
+shop technically.
 
-What is sent: this shop's hostname, the chosen country (Austria or
-Germany), and a randomly generated secret that only proves this plugin
-is running on this shop. No customer data, orders, or shop content is
-transmitted.
+What is sent: this shop's hostname, the chosen markets (EU and/or USA),
+and a randomly generated secret that only proves this plugin is running on
+this shop. No customer data, orders, or shop content is transmitted.
 
 When: only when "Shop jetzt prüfen" is actively clicked in wp-admin, and
 afterward while the result is being polled.
 
-What for: konformia.at then checks the shop's publicly visible legal
-texts (for example imprint, right of withdrawal, privacy policy) and
-returns numbers plus a link to the report.
+What for: konformia.at then opens the shop's public pages like a visitor
+would, measures what they load, and returns numbers plus a link to the
+report.
+
+The switch "Google Fonts lokal laden" downloads the font files your theme
+already uses from fonts.googleapis.com and fonts.gstatic.com once, to store
+them on your server. Nothing else is sent to Google.
 
 Provider: konformia.at. Privacy policy:
 https://konformia.at/datenschutz
 
 == Changelog ==
+
+= 1.4.0 =
+* Each fix has its own anchor: the "Fix in WordPress" link in the konformia.at account opens this page with the matching fix highlighted.
+* New one-click fixes under "Sofort beheben": alt text for media library images (suggestion, saved only when ticked), YouTube/Vimeo/Google Maps embeds load only after a click, WooCommerce order button "Zahlungspflichtig bestellen".
+* Choose the markets the shop sells to (EU, USA) instead of a country. Existing settings Austria/Germany count as EU.
+* The check no longer covers legal texts; the list of affected legal pages is gone.
 
 = 1.3.0 =
 * New switch "Google Fonts lokal laden": copies the Google Fonts your theme loads to your own server once and serves them from there, so visitors' IP addresses no longer go to Google. Covers fonts enqueued through WordPress; switching it off removes the copies.
@@ -166,5 +182,5 @@ https://konformia.at/datenschutz
 
 == Upgrade Notice ==
 
-= 1.0.0 =
-Initial release.
+= 1.4.0 =
+One-click fixes for alt text, embeds and the order button; market (EU/USA) instead of country.
