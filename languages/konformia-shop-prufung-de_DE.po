@@ -1,14 +1,17 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Konformia Shop Check\n"
+"Project-Id-Version: Konformia Shop Scanner\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Konformia Shop Check"
-msgstr "Konformia Shop-Prüfung"
+msgid "Konformia Shop Scanner: Accessibility, Trackers, Checkout"
+msgstr "Konformia Shop-Scanner: Barrierefreiheit, Tracker, Kasse"
+
+msgid "Konformia Shop Scanner"
+msgstr "Konformia Shop-Scanner"
 
 msgid "Checks for free on konformia.at what your shop does technically: accessibility, tracking before consent, the reject button, checkout and data flows. Fixes some of it in one click: images without alt text, Google Fonts, videos and maps only after a click, the order button."
 msgstr "Prüft kostenlos auf konformia.at, was Ihr Shop technisch tut: Barrierefreiheit, Tracking vor der Einwilligung, Ablehnen-Knopf, Kasse und Datenflüsse. Behebt einiges mit einem Klick: Bilder ohne Alternativtext, Google Fonts, Videos und Karten erst nach Klick, Bestellknopf."

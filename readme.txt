@@ -1,10 +1,10 @@
-=== Konformia Shop Check ===
+=== Konformia Shop Scanner: Accessibility, Trackers, Checkout ===
 Contributors: immsch
 Tags: accessibility, alt text, cookie consent, google fonts, woocommerce
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -162,6 +162,9 @@ https://konformia.at/datenschutz
 
 == Changelog ==
 
+= 1.4.2 =
+* New name: Konformia Shop Scanner: Accessibility, Trackers, Checkout.
+
 = 1.4.1 =
 * English and German: the plugin follows the WordPress language (German for de_DE, de_DE_formal, de_AT, de_CH, English otherwise).
 * The order button text follows the shop language.
@@ -185,6 +188,9 @@ https://konformia.at/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.4.2 =
+New name, no functional change.
 
 = 1.4.1 =
 The plugin is now in English and German, following the WordPress language.
