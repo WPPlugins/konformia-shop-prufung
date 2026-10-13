@@ -4,7 +4,7 @@ Tags: accessibility, alt text, cookie consent, google fonts, woocommerce
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.2
+Stable tag: 1.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -162,6 +162,9 @@ https://konformia.at/datenschutz
 
 == Changelog ==
 
+= 1.4.3 =
+* Progress, error messages and the report link from konformia.at now follow the WordPress language too.
+
 = 1.4.2 =
 * New name: Konformia Shop Scanner: Accessibility, Trackers, Checkout.
 
@@ -188,6 +191,9 @@ https://konformia.at/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.4.3 =
+Messages from konformia.at in your WordPress language.
 
 = 1.4.2 =
 New name, no functional change.
