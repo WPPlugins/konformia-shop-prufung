@@ -4,7 +4,7 @@ Tags: accessibility, alt text, cookie consent, google fonts, woocommerce
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.3
+Stable tag: 1.4.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,19 +21,38 @@ link to the report. The report shows every finding with where it was found
 and how much work it is. Checked:
 
 * Accessibility: automated test (axe-core, WCAG 2.1 AA) on the home page, a
-  product page and the checkout, and whether an accessibility statement
-  exists (European Accessibility Act, Directive (EU) 2019/882)
+  product page and the checkout, visible keyboard focus, accessibility
+  overlays, and whether an accessibility statement exists (European
+  Accessibility Act, Directive (EU) 2019/882)
 * Trackers and cookies that load before the consent banner is answered, and
   whether the "reject" button really blocks them, with the fix for your
   banner tool (Cookiebot, Usercentrics, Borlabs Cookie, Complianz and others)
-  and Google Tag Manager
+  and Google Tag Manager; also Google Consent Mode, duplicate banners and
+  pre-ticked consent boxes in forms
+* The consent banner itself: a reject option on the first layer, reject as
+  a button rather than a text link, contrast of the reject button,
+  pre-selected categories, legitimate interest in the settings, a way back
+  to the settings after accepting, and texts that treat continued browsing
+  as consent (points from the EDPB Cookie Banner Taskforce report)
 * Checkout: the wording of the order button and a button to withdraw from
   the contract
-* Manufacturer details on product pages (GPSR)
+* Product pages: unit price, shipping costs, delivery time and manufacturer
+  details (GPSR)
 * Dark patterns: restarting countdowns, pre-ticked paid add-ons, fees added
   late
 * Data flows: servers outside the EU, resources loaded without HTTPS, and
   trackers hidden behind the shop's own subdomain (CNAME cloaking)
+* Security: missing security headers, session cookies without HttpOnly or
+  Secure, SSL certificate expiry and trust, redirect to HTTPS and HSTS
+* Vulnerabilities: WordPress plugins and themes with known vulnerabilities,
+  JavaScript libraries with known vulnerabilities, hidden spam links planted
+  in the pages
+* Checkout scripts: third-party scripts loaded in the cart or on the
+  checkout page (starting point for the PCI DSS 4.0.1 script inventory)
+* Email delivery: SPF, DKIM, DMARC and MX of your domain, MTA-STS and TLS-RPT
+* Uptime and domain: domain expiry date, broken links and images on every
+  visited page; in the account, an availability check every 5 minutes
+  (optional, per website)
 
 **2. One-click fixes in wp-admin.** Each one is off until you switch it on
 or approve it:
@@ -162,6 +181,10 @@ https://konformia.at/datenschutz
 
 == Changelog ==
 
+= 1.4.4 =
+* After a check, a link to rate Konformia on G2.
+* Description lists all current checks: security headers, outdated libraries, SSL certificate, email sender (SPF, DKIM, DMARC), broken links.
+
 = 1.4.3 =
 * Progress, error messages and the report link from konformia.at now follow the WordPress language too.
 
@@ -191,6 +214,9 @@ https://konformia.at/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.4.4 =
+Link to rate Konformia on G2 after a check.
 
 = 1.4.3 =
 Messages from konformia.at in your WordPress language.

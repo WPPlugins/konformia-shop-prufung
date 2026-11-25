@@ -3,7 +3,7 @@
  * Plugin Name: Konformia Shop Scanner: Accessibility, Trackers, Checkout
  * Plugin URI: https://konformia.at/wordpress
  * Description: Checks for free on konformia.at what your shop does technically: accessibility, tracking before consent, the reject button, checkout and data flows. Fixes some of it in one click: images without alt text, Google Fonts, videos and maps only after a click, the order button.
- * Version: 1.4.3
+ * Version: 1.4.4
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Konformia
@@ -692,6 +692,7 @@ function konformia_render_admin_page() {
 		echo '<p>' . esc_html__( '14 days free, no card, ends on its own. Start the trial in the report with your email address.', 'konformia-shop-prufung' ) . '</p>';
 		echo '<p><a href="https://konformia.at/anmelden" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Already a customer? Sign in', 'konformia-shop-prufung' ) . '</a></p>';
 		echo '</div>';
+		echo '<p><a href="https://www.g2.com/products/konformia/reviews" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Was the check useful? Rate Konformia on G2', 'konformia-shop-prufung' ) . '</a></p>';
 	}
 
 	echo '<h2>' . esc_html__( 'Fix now', 'konformia-shop-prufung' ) . '</h2>';
