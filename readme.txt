@@ -1,21 +1,27 @@
-=== Konformia Shop Scanner: Accessibility, Trackers, Checkout ===
+=== Konformia Website Scanner: Cookie Consent, Accessibility, Security ===
 Contributors: immsch
-Tags: accessibility, alt text, cookie consent, google fonts, woocommerce
+Tags: cookie consent, accessibility checker, gdpr, google fonts, security scanner
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.4
+Stable tag: 1.4.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Free technical check of your shop (accessibility, trackers before consent, checkout), with one-click fixes for common findings in wp-admin.
+Free website check: trackers before consent, reject button, accessibility, security, email. One-click fixes for Google Fonts, alt text and embeds.
 
 == Description ==
 
-The plugin has two parts.
+Is your cookie banner really blocking anything? Does the site load Google
+Fonts from Google? Which images have no alt text? The plugin checks your
+WordPress site from the outside, like a new visitor, and fixes the most
+common findings in one click. It works for any public WordPress site; the
+checkout checks run only when it finds a WooCommerce shop.
+
+The plugin has three parts.
 
 **1. A free check at konformia.at.** On request, the plugin sends this
-shop's address to konformia.at and shows the numbers from the check: points
+site's address to konformia.at and shows the numbers from the check: points
 to fix, notes, confirmed points and points that could not be checked, plus a
 link to the report. The report shows every finding with where it was found
 and how much work it is. Checked:
@@ -34,9 +40,9 @@ and how much work it is. Checked:
   pre-selected categories, legitimate interest in the settings, a way back
   to the settings after accepting, and texts that treat continued browsing
   as consent (points from the EDPB Cookie Banner Taskforce report)
-* Checkout: the wording of the order button and a button to withdraw from
+* Checkout (shops only): the wording of the order button and a button to withdraw from
   the contract
-* Product pages: unit price, shipping costs, delivery time and manufacturer
+* Product pages (shops only): unit price, shipping costs, delivery time and manufacturer
   details (GPSR)
 * Dark patterns: restarting countdowns, pre-ticked paid add-ons, fees added
   late
@@ -106,7 +112,7 @@ The check is free, one per shop every 30 days. The report shows every
 finding with where it was found and how much work it is. The fixes, weekly
 checks and the dashboard come with the free 14-day trial (no card),
 started with your e-mail address on the report page. After that,
-Watchdog and Agentur are paid subscriptions at konformia.at; the trial ends
+Watchdog and Agency are paid subscriptions at konformia.at; the trial ends
 by itself and is never converted automatically. The one-click fixes in the
 plugin are free.
 
@@ -181,6 +187,10 @@ https://konformia.at/datenschutz
 
 == Changelog ==
 
+= 1.4.5 =
+* New name: Konformia Website Scanner: Cookie Consent, Accessibility, Security. The check covers any public WordPress site; checkout checks only for shops.
+* Clearer description and tags. No functional change.
+
 = 1.4.4 =
 * After a check, a link to rate Konformia on G2.
 * Description lists all current checks: security headers, outdated libraries, SSL certificate, email sender (SPF, DKIM, DMARC), broken links.
@@ -214,6 +224,9 @@ https://konformia.at/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.4.5 =
+New name and description, no functional change.
 
 = 1.4.4 =
 Link to rate Konformia on G2 after a check.
